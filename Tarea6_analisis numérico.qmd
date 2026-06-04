@@ -1,0 +1,397 @@
+---
+title: "Tarea 6. Ecuaciones diferenciales ordinarias."
+author: "Miguel Ángel Becerra Hernández"
+lang: es
+format: 
+  html:
+    embed-resources: true
+    toc: true
+    toc-title: "Contenido"
+    grid:
+      body-width: 1200px
+---
+
+Packages requeridos:
+
+```{python}
+#| code-fold: true
+import warnings
+warnings.filterwarnings('ignore') # Evita alertas en el render
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy import integrate
+
+# ==========================================
+# FUNCIONES MAESTRAS PARA GRAFICAR
+# ==========================================
+def plot_time_series(t, y_vars, labels, ylabel, title):
+    plt.figure(figsize=(8, 4))
+    for i, var in enumerate(y_vars):
+        plt.plot(t, var, label=labels[i])
+    plt.xlabel('t')
+    plt.ylabel(ylabel)
+    plt.title(title)
+    plt.legend()
+    plt.grid(True)
+    plt.show()
+
+def plot_phase_plane(x, y, xlabel, ylabel, title):
+    plt.figure(figsize=(6, 5))
+    plt.plot(x, y, color='purple')
+    plt.xlabel(xlabel)
+    plt.ylabel(ylabel)
+    plt.title(f'Trayectoria: {title}')
+    plt.grid(True)
+    plt.show()
+```
+
+### Ejercicio 1 — Ley de enfriamiento de Newton
+
+```{python}
+#| code-fold: true
+# Calculamos k: dT/dt = -2 cuando T = 70 y Ts = 18
+k = -2 / (70 - 18)
+print(f"El valor de la constante k es: {k:.4f}")
+
+def f1(t, T):
+    return k * (T - 18)
+
+sol1 = integrate.solve_ivp(f1, [0, 100], [95], t_eval=np.linspace(0, 100, 200))
+plot_time_series(sol1.t, sol1.y, ['T(t)'], 'Temperatura (°C)', 'Ley de Enfriamiento de Newton')
+```
+
+### Ejercicio 2 — EDO de primer orden: y' = t − t·y
+
+```{python}
+#| code-fold: true
+def f2(t, y):
+    return t - t*y
+
+sol2 = integrate.solve_ivp(f2, [1, 5], [0], t_eval=np.linspace(1, 5, 100))
+plot_time_series(sol2.t, sol2.y, ['y(t)'], 'y', 'Solución de y\' = t - ty')
+```
+
+### Ejercicio 3 — EDO de segundo orden
+
+```{python}
+#| code-fold: true
+#| fig-align: "center"
+def f3(t, U):
+    u, v = U
+    return[v, 8*np.sin(3*t)+3*v+1.5*u]
+
+t0, tf = 1, 3
+s0 = [-0.5, 1]
+t_values = np.linspace(t0, tf, 200)
+
+edo_sol3 = integrate.solve_ivp(f3, [t0, tf], s0, t_eval = t_values)
+plot_time_series(edo_sol3.t, edo_sol3.y, ['u(t)', 'v(t)'], 'u / v', 'Ejercicio 3')
+```
+
+### Ejercicio 4 — Oscilador armónico simple
+
+```{python}
+#| code-fold: true
+def f4(t, Y): return [Y[1], -4*Y[0]]
+sol4 = integrate.solve_ivp(f4, [0, 10], [1, 0], t_eval=np.linspace(0, 10, 200))
+plot_time_series(sol4.t, sol4.y, ['y(t)', "y'(t)"], 'y, y\'', 'Oscilador armónico simple')
+```
+
+### Ejercicio 5 — Oscilador amortiguado
+
+```{python}
+#| code-fold: true
+def f5(t, Y): return [Y[1], -0.5*Y[1] - 4*Y[0]]
+sol5 = integrate.solve_ivp(f5, [0, 15], [2, 0], t_eval=np.linspace(0, 15, 300))
+plot_time_series(sol5.t, sol5.y, ['y(t)', "y'(t)"], 'y, y\'', 'Oscilador amortiguado')
+```
+
+### Ejercicio 6 — Oscilador forzado
+
+```{python}
+#| code-fold: true
+def f6(t, Y): return [Y[1], np.cos(t) - 2*Y[1] - Y[0]]
+sol6 = integrate.solve_ivp(f6, [0, 20], [0, 1], t_eval=np.linspace(0, 20, 300))
+plot_time_series(sol6.t, sol6.y, ['y(t)', "y'(t)"], 'y, y\'', 'Oscilador forzado')
+```
+
+### Ejercicio 7 — EDO no lineal de 2º orden
+
+```{python}
+#| code-fold: true
+def f7(t, Y): return [Y[1], -Y[0]**3 + np.cos(t)]
+sol7 = integrate.solve_ivp(f7, [0, 20], [0, 0], t_eval=np.linspace(0, 20, 400))
+plot_time_series(sol7.t, sol7.y, ['y(t)', "y'(t)"], 'y, y\'', 'EDO no lineal 2do orden')
+```
+
+### Ejercicio 8 — Amortiguamiento cuadrático
+
+```{python}
+#| code-fold: true
+def f8(t, Y): return [Y[1], -(Y[1]**2) - Y[0]]
+sol8 = integrate.solve_ivp(f8, [0, 10], [1, -1], t_eval=np.linspace(0, 10, 200))
+plot_time_series(sol8.t, sol8.y, ['y(t)', "y'(t)"], 'y, y\'', 'Amortiguamiento cuadrático')
+```
+
+### Ejercicio 9 — Péndulo simple
+
+```{python}
+#| code-fold: true
+def f9(t, Y): return [Y[1], -np.sin(Y[0])]
+sol9 = integrate.solve_ivp(f9, [0, 20], [np.pi/4, 0], t_eval=np.linspace(0, 20, 300))
+plot_time_series(sol9.t, sol9.y, [r'$\theta(t)$', r'$\theta\'(t)$'], r'$\theta$', 'Péndulo simple')
+```
+
+### Ejercicio 10 — Circuito RLC
+
+```{python}
+#| code-fold: true
+#| fig-align: "center"
+def f10(t, Q, L, R, C):
+    q, i = Q
+    return[i, (1/L)*(np.sin(t)-R*i+q/C)]
+
+L, R, C = 0.5, 2, 5
+t0, tf = 0, 20
+sol10 = integrate.solve_ivp(f10, [t0, tf], [0, 0], t_eval = np.linspace(t0, tf, 1000), args=(L, R, C))
+plot_time_series(sol10.t, sol10.y, ['Q(t)', 'I(t)'], 'Q / I', 'Circuito RLC')
+```
+
+### Ejercicio 11 — Ecuación de Bessel (aproximada)
+
+```{python}
+#| code-fold: true
+# Variable dependiente y respecto a x. x > 0
+def f11(x, Y): return [Y[1], -(x*Y[1] + (x**2 - 1)*Y[0])/(x**2)]
+sol11 = integrate.solve_ivp(f11, [1, 20], [0.5, -0.1], t_eval=np.linspace(1, 20, 300))
+plot_time_series(sol11.t, sol11.y, ['y(x)', "y'(x)"], 'y, y\'', 'Bessel aproximada')
+```
+
+### Ejercicio 12 — No lineal con término exponencial
+
+```{python}
+#| code-fold: true
+def f12(t, Y): return [Y[1], np.sin(t) - Y[0]*np.exp(Y[0])]
+sol12 = integrate.solve_ivp(f12, [0, 10], [0, 1], t_eval=np.linspace(0, 10, 200))
+plot_time_series(sol12.t, sol12.y, ['y(t)', "y'(t)"], 'y, y\'', 'No lineal con exponencial')
+```
+
+### Ejercicio 13 — Cuerda con fuerza externa
+
+```{python}
+#| code-fold: true
+def f13(t, Y): return [Y[1], -np.pi**2 * Y[0] + np.cos(2*np.pi*t)]
+sol13 = integrate.solve_ivp(f13, [0, 5], [1, 0], t_eval=np.linspace(0, 5, 300))
+plot_time_series(sol13.t, sol13.y, ['y(t)', "y'(t)"], 'y, y\'', 'Cuerda con fuerza externa')
+```
+
+### Ejercicio 14 — EDO de 3er orden homogénea
+
+```{python}
+#| code-fold: true
+def f14(t, Y): return [Y[1], Y[2], Y[0] - 3*Y[1] + 3*Y[2]]
+sol14 = integrate.solve_ivp(f14, [0, 5], [1, 0, 1], t_eval=np.linspace(0, 5, 200))
+plot_time_series(sol14.t, sol14.y, ['y', "y'", "y''"], 'y y derivadas', 'EDO 3er orden homogénea')
+```
+
+### Ejercicio 15 — EDO de 3er orden no lineal
+
+```{python}
+#| code-fold: true
+def f15(t, Y): return [Y[1], Y[2], -Y[0]**2]
+sol15 = integrate.solve_ivp(f15, [0, 4], [1, 0, 0], t_eval=np.linspace(0, 4, 200))
+plot_time_series(sol15.t, sol15.y, ['y', "y'", "y''"], 'y y derivadas', 'EDO 3er orden no lineal')
+```
+
+### Ejercicio 16 — Oscilador cúbico forzado
+
+```{python}
+#| code-fold: true
+def f16(t, Y): return [Y[1], Y[2], np.cos(t) - Y[2] - Y[0]**3]
+sol16 = integrate.solve_ivp(f16, [0, 15], [0, 1, 0], t_eval=np.linspace(0, 15, 300))
+plot_time_series(sol16.t, sol16.y, ['y', "y'", "y''"], 'y y derivadas', 'Oscilador cúbico forzado')
+```
+
+### Ejercicio 17 — Dispersión KdV simplificada
+
+```{python}
+#| code-fold: true
+def f17(t, Y): return [Y[1], Y[2], 6*Y[0]*Y[1]]
+sol17 = integrate.solve_ivp(f17, [0, 1], [2, 0, -1], t_eval=np.linspace(0, 1, 200))
+plot_time_series(sol17.t, sol17.y, ['y', "y'", "y''"], 'y y derivadas', 'Dispersion KdV simplificada')
+```
+
+### Ejercicio 18 — Modelo no lineal de conducción
+
+```{python}
+#| code-fold: true
+def f18(t, Y): return [Y[1], Y[2], -Y[0]*Y[2] + Y[1]]
+sol18 = integrate.solve_ivp(f18, [0, 5], [1, 0, -1], t_eval=np.linspace(0, 5, 200))
+plot_time_series(sol18.t, sol18.y, ['y', "y'", "y''"], 'y y derivadas', 'Modelo no lineal conducción')
+```
+
+### Ejercicio 19 — Modelo de cuenta bancaria
+
+```{python}
+#| code-fold: true
+# b'(t) = 0.05b(t) + s(t)
+# s'(t) = 0.04s(t)
+def f19(t, Y): return [0.05*Y[0] + Y[1], 0.04*Y[1]]
+sol19 = integrate.solve_ivp(f19, [0, 20], [2000, 500], t_eval=np.linspace(0, 20, 200))
+plot_time_series(sol19.t, sol19.y, ['Saldo b(t)', 'Depósitos s(t)'], 'Dólares', 'Modelo Cuenta Bancaria')
+```
+
+### Ejercicio 20 — Sistema lineal (serie de tiempo y plano fase)
+
+```{python}
+#| code-fold: true
+def f20(t, Y): return [-6*Y[0] - 3*Y[1], -15*Y[0] + 6*Y[1]]
+sol20 = integrate.solve_ivp(f20, [0, 2], [3, 2], t_eval=np.linspace(0, 2, 300))
+plot_time_series(sol20.t, sol20.y, ['x(t)', 'y(t)'], 'Valores', 'Serie de tiempo - Ejercicio 20')
+plot_phase_plane(sol20.y[0], sol20.y[1], 'x', 'y', 'Ejercicio 20')
+```
+
+### Ejercicio 21 — Interacción de especies
+
+```{python}
+#| code-fold: true
+def f21(t, Y): return [1.4*Y[0] - Y[1], -1.25*Y[0] + 3.4*Y[1]]
+sol21 = integrate.solve_ivp(f21, [0, 3], [7, 3], t_eval=np.linspace(0, 3, 200))
+plot_time_series(sol21.t, sol21.y, ['Especie x(t)', 'Especie y(t)'], 'Población', 'Interacción de Especies')
+```
+
+### Ejercicio 22 — Sistema lineal no homogéneo (serie de tiempo y plano fase)
+
+```{python}
+#| code-fold: true
+def f22(t, Y): return [-6.2 + 1.1*Y[0] - 0.8*Y[1], -13.8 + 2.1*Y[0] - 1.2*Y[1]]
+sol22 = integrate.solve_ivp(f22, [0, 10], [11, 4], t_eval=np.linspace(0, 10, 300))
+plot_time_series(sol22.t, sol22.y, ['y1(t)', 'y2(t)'], 'Valores', 'Serie de tiempo - Ejercicio 22')
+plot_phase_plane(sol22.y[0], sol22.y[1], 'y1', 'y2', 'Ejercicio 22')
+```
+
+### Ejercicio 23 — Logístico con depredación
+
+```{python}
+#| code-fold: true
+def f23(t, Y): return [Y[0]*(1 - Y[0]) - Y[0]*Y[1], -Y[1] + Y[0]*Y[1]]
+sol23 = integrate.solve_ivp(f23, [0, 50], [0.9, 0.1], t_eval=np.linspace(0, 50, 500))
+plot_time_series(sol23.t, sol23.y, ['x(t)', 'y(t)'], 'Población', 'Logístico con Depredación')
+plot_phase_plane(sol23.y[0], sol23.y[1], 'x (presa)', 'y (depredador)', 'Logístico con Depredación')
+```
+
+### Ejercicio 24 — Oscilador de Van der Pol
+
+```{python}
+#| code-fold: true
+#| fig-align: "center"
+def f24(t, X, mu):
+    x, y = X
+    return[y, mu*(1-x**2)*y-x]
+
+mu = 3
+t0, tf = 0, 20
+s0 = [2, 0]
+t_values = np.linspace(t0, tf, 5000)
+
+edo_sol24 = integrate.solve_ivp(f24, [t0, tf], s0, t_eval = t_values, args = (mu,))
+plot_time_series(edo_sol24.t, edo_sol24.y, ['x(t)', 'y(t)'], 'x/y', 'Oscilador Van der Pol')
+```
+
+Órbitas del oscilador para distintos valores de $\mu$:
+
+```{python}
+#| code-fold: true
+#| fig-align: "center"
+mu_s = [3, 5, 10, 15, 20]
+plt.figure(figsize=(8, 5))
+for mu in mu_s:
+    edo_sol = integrate.solve_ivp(f24, [t0, tf], s0, t_eval = t_values, args = (mu,))
+    plt.plot(edo_sol.y[0], edo_sol.y[1], label = 'mu = ' + str(mu))
+plt.xlabel('x')
+plt.ylabel('y')
+plt.legend()
+plt.grid()
+plt.title('Órbitas del Oscilador Van der Pol')
+plt.show()
+```
+
+### Ejercicio 25 — Modelo Lotka-Volterra
+
+```{python}
+#| code-fold: true
+def f25(t, Y): return [1.5*Y[0] - 1.0*Y[0]*Y[1], 1.0*Y[0]*Y[1] - 3.0*Y[1]]
+sol25 = integrate.solve_ivp(f25, [0, 20], [10, 5], t_eval=np.linspace(0, 20, 500))
+plot_time_series(sol25.t, sol25.y, ['Presa x(t)', 'Depredador y(t)'], 'Población', 'Lotka-Volterra')
+plot_phase_plane(sol25.y[0], sol25.y[1], 'x (presa)', 'y (depredador)', 'Lotka-Volterra')
+```
+
+### Ejercicio 26 — Interacción seno-coseno
+
+```{python}
+#| code-fold: true
+def f26(t, Y): return [np.sin(Y[1]) - Y[0]**3, np.cos(Y[0]) - Y[1]**2]
+sol26 = integrate.solve_ivp(f26, [0, 15], [1, 0], t_eval=np.linspace(0, 15, 400))
+plot_time_series(sol26.t, sol26.y, ['x(t)', 'y(t)'], 'Valores', 'Interacción seno-coseno')
+plot_phase_plane(sol26.y[0], sol26.y[1], 'x', 'y', 'Seno-coseno')
+```
+
+### Ejercicio 27 — Modelo FitzHugh-Nagumo
+
+```{python}
+#| code-fold: true
+def f27(t, Y): return [Y[0] - (Y[0]**3)/3 - Y[1] + 0.5, 0.08*(Y[0] + 0.7 - 0.8*Y[1])]
+sol27 = integrate.solve_ivp(f27, [0, 100], [-1, 1], t_eval=np.linspace(0, 100, 1000))
+plot_time_series(sol27.t, sol27.y, ['v(t)', 'w(t)'], 'Potencial', 'Modelo FitzHugh-Nagumo')
+plot_phase_plane(sol27.y[0], sol27.y[1], 'v', 'w', 'FitzHugh-Nagumo')
+```
+
+### Ejercicio 28 — Sistema no autónomo
+
+```{python}
+#| code-fold: true
+def f28(t, Y): return [Y[0]*np.sin(t) + Y[1]**2, -Y[1]*np.cos(t) + Y[0]]
+sol28 = integrate.solve_ivp(f28, [0, 15], [1, -1], t_eval=np.linspace(0, 15, 500))
+plot_time_series(sol28.t, sol28.y, ['x(t)', 'y(t)'], 'Valores', 'Sistema no autónomo')
+plot_phase_plane(sol28.y[0], sol28.y[1], 'x', 'y', 'Sistema no autónomo')
+```
+
+### Ejercicio 29 — Modelo SIR
+
+```{python}
+#| code-fold: true
+def f29(t, Y): return [-0.5*Y[0]*Y[1], 0.5*Y[0]*Y[1] - 0.1*Y[1], 0.1*Y[1]]
+sol29 = integrate.solve_ivp(f29, [0, 100], [0.99, 0.01, 0], t_eval=np.linspace(0, 100, 500))
+plot_time_series(sol29.t, sol29.y, ['Susceptibles', 'Infectados', 'Recuperados'], 'Proporción', 'Modelo SIR')
+```
+
+### Ejercicio 30 — Logístico cruzado
+
+```{python}
+#| code-fold: true
+def f30(t, Y): return [Y[0]*(1 - Y[0] - 0.5*Y[1]), Y[1]*(1 - Y[1] - 0.3*Y[0])]
+sol30 = integrate.solve_ivp(f30, [0, 30], [0.5, 0.2], t_eval=np.linspace(0, 30, 400))
+plot_time_series(sol30.t, sol30.y, ['x(t)', 'y(t)'], 'Población', 'Logístico cruzado')
+plot_phase_plane(sol30.y[0], sol30.y[1], 'x', 'y', 'Logístico cruzado')
+```
+
+### Ejercicio 31 — Campo no lineal
+
+```{python}
+#| code-fold: true
+def f31(t, Y): return [Y[1], -np.sin(Y[0]) - 0.5*Y[1]]
+sol31 = integrate.solve_ivp(f31, [0, 20], [np.pi/2, 0], t_eval=np.linspace(0, 20, 400))
+plot_time_series(sol31.t, sol31.y, ['x(t)', 'y(t)'], 'Valores', 'Campo no lineal')
+plot_phase_plane(sol31.y[0], sol31.y[1], 'x', 'y', 'Campo no lineal')
+```
+
+### Ejercicio 32 — Sistema no lineal acoplado
+
+```{python}
+#| code-fold: true
+def f32(t, Y): return [Y[0]*(1 - Y[0]) - Y[0]*Y[1]**2, Y[1]*(1 - Y[1]) - Y[0]**2 * Y[1]]
+sol32 = integrate.solve_ivp(f32, [0, 20], [0.8, 0.6], t_eval=np.linspace(0, 20, 400))
+plot_time_series(sol32.t, sol32.y, ['x(t)', 'y(t)'], 'Valores', 'Sistema no lineal acoplado')
+plot_phase_plane(sol32.y[0], sol32.y[1], 'x', 'y', 'Sistema no lineal acoplado')
+```
